@@ -1,0 +1,22 @@
+modLoader = "lowcodefml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "yurumc_worldeditswingfix"
+version = "1.0.0"
+displayName = "YuruMC WorldEdit Swing Thread Fix"
+authors = "Noa Himesaka"
+description = '''
+Makes WorldEdit 7.3.8 handle arm swings (navigation wand jumps, left-click tools) on the server thread instead of the network thread.
+'''
+
+[[mixins]]
+config = "yurumc_worldeditswingfix.mixins.json"
+
+[[dependencies.yurumc_worldeditswingfix]]
+modId = "worldedit"
+type = "required"
+versionRange = "[7.3.8+6939-7d32b45]"
+ordering = "AFTER"
+side = "BOTH"

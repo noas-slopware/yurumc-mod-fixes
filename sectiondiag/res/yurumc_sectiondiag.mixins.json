@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "tech.funami.yurumc.sectiondiag.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "server": [
+    "EntitySectionStorageMixin",
+    "NaturalSpawnerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,15 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "yurumc_sectiondiag"
+version = "1.0.0"
+displayName = "YuruMC Entity Section Diagnostics"
+authors = "Noa Himesaka"
+description = '''
+Logs who changes a level's entity section map while the spawner counts mobs or from outside the server thread. Diagnostics only, changes nothing.
+'''
+
+[[mixins]]
+config = "yurumc_sectiondiag.mixins.json"

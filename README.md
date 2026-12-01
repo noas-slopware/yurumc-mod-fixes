@@ -113,6 +113,24 @@ and got whichever conversion was cached first. Values are converted by the Minec
 disagreed with the cached WorldEdit property, and WorldEdit's `PlatformReadyEvent` failed with a
 `ClassCastException`. `NeoForgeTransmogrifierMixin` converts enum and direction properties per instance instead.
 
+## `yurumc_worldeditswingfix` — WorldEdit swing thread fix (1.0.0)
+
+For WorldEdit **7.3.8** (NeoForge; the dependency is pinned to that build). Server only: WorldEdit isn't on clients.
+
+WorldEdit handles arm swings (the navigation wand's jump, left-click tools in the air) from an injection at the head of
+`handleAnimate`, which runs before vanilla's `ensureRunningOnSameThread`. The first call comes from the Netty IO
+thread, and WorldEdit's debouncer drops the second one, when vanilla re-runs the packet on the server thread. So the
+navigation wand teleported players from the network thread, adding and removing entity sections while the server
+thread iterated them; Lithium's spawn count then crashed with *"Cannot invoke LongArrayList.getLong(int) because
+this.wrapped is null"*. `NeoForgeWorldEditMixin` skips the off-thread call, so the server-thread re-run handles the
+swing, exactly once.
+
+## `yurumc_sectiondiag` — Entity section diagnostics (1.0.0)
+
+Diagnostics only, changes nothing. Server only. Logs (once per distinct stack, at most 50 times) every change to a
+level's entity section map made while the spawner counts mobs or from outside the server thread, with the stack of
+whoever made it. This is what found the WorldEdit swing bug above.
+
 ## Building
 
 ```sh
@@ -123,10 +141,12 @@ disagreed with the cached WorldEdit property, and WorldEdit's `PlatformReadyEven
 ./build.sh hypertubefix # -> build/yurumc-hypertubefix-<version>.jar
 ./build.sh wildcardlinkfix # -> build/yurumc-wildcardlinkfix-<version>.jar
 ./build.sh worldeditfix # -> build/yurumc-worldeditfix-<version>.jar
+./build.sh worldeditswingfix # -> build/yurumc-worldeditswingfix-<version>.jar (WORLDEDIT_JAR=<server's jar>)
+./build.sh sectiondiag # -> build/yurumc-sectiondiag-<version>.jar
 ```
 
 `build.sh` compiles against a local Prism Launcher install: Minecraft 1.21.1 (mojmap) and its libraries,
-NeoForge 21.1.262 (for the bundled MixinExtras, and in full for `airwavesfix`, `paladinfix`, `hypertubefix`, `wildcardlinkfix` and `worldeditfix`),
+NeoForge 21.1.262 (for the bundled MixinExtras, and in full for `airwavesfix`, `paladinfix`, `hypertubefix`, `wildcardlinkfix`, `worldeditfix`, `worldeditswingfix` and `sectiondiag`),
 sponge-mixin, and the target mods' jars from the New YuruMC Modded instance (MTR; Airwaves, Create and Etched; Paladin's Furniture and Forgified Fabric API; Create: Hypertube and Create; Create Connected and Create; WorldEdit). Override `PRISM`, `INSTANCE`
 and `JAVA_BIN` (a JDK 21+) as needed.
 
