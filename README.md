@@ -102,6 +102,17 @@ thread is unloading. The server thread then waits for that chunk forever: no cra
 and spark logs "Timed out waiting for world statistics" every minute. `LinkWildcardNetworkHandlerMixin` only sends
 that signal to a link that is still alive, so a live receiver whose frequency changed is still zeroed.
 
+## `yurumc_worldeditfix` — WorldEdit property cache fix (1.0.0)
+
+For WorldEdit 7.3 (`[7.3.8,7.4)`). Only does anything where WorldEdit runs, which in the pack is the server.
+
+WorldEdit converts Minecraft block state properties through a cache keyed by `Property.equals`, which compares name,
+value class and values, but not the property's own class. `DirectionProperty` extends `EnumProperty<Direction>`, so
+Loconautics' fluid hatch, whose `facing` is a plain `EnumProperty<Direction>`, matched a `DirectionProperty` `facing`
+and got whichever conversion was cached first. Values are converted by the Minecraft property's class, which then
+disagreed with the cached WorldEdit property, and WorldEdit's `PlatformReadyEvent` failed with a
+`ClassCastException`. `NeoForgeTransmogrifierMixin` converts enum and direction properties per instance instead.
+
 ## Building
 
 ```sh
@@ -111,13 +122,12 @@ that signal to a link that is still alive, so a live receiver whose frequency ch
 ./build.sh paladinfix  # -> build/yurumc-paladinfix-<version>.jar
 ./build.sh hypertubefix # -> build/yurumc-hypertubefix-<version>.jar
 ./build.sh wildcardlinkfix # -> build/yurumc-wildcardlinkfix-<version>.jar
+./build.sh worldeditfix # -> build/yurumc-worldeditfix-<version>.jar
 ```
 
 `build.sh` compiles against a local Prism Launcher install: Minecraft 1.21.1 (mojmap) and its libraries,
-NeoForge 21.1.262 (for the bundled MixinExtras, and in full for `airwavesfix`, `paladinfix`, `hypertubefix` and
-`wildcardlinkfix`),
-sponge-mixin, and the target mods' jars from the New YuruMC Modded instance (MTR; Airwaves, Create and Etched;
-Paladin's Furniture and Forgified Fabric API; Create: Hypertube and Create; Create Connected and Create). Override `PRISM`, `INSTANCE`
+NeoForge 21.1.262 (for the bundled MixinExtras, and in full for `airwavesfix`, `paladinfix`, `hypertubefix`, `wildcardlinkfix` and `worldeditfix`),
+sponge-mixin, and the target mods' jars from the New YuruMC Modded instance (MTR; Airwaves, Create and Etched; Paladin's Furniture and Forgified Fabric API; Create: Hypertube and Create; Create Connected and Create; WorldEdit). Override `PRISM`, `INSTANCE`
 and `JAVA_BIN` (a JDK 21+) as needed.
 
 ## License

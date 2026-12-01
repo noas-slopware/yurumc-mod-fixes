@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Build one of the fix mods: ./build.sh meadowfix|mtrfix|airwavesfix|paladinfix|hypertubefix|wildcardlinkfix
+# Build one of the fix mods: ./build.sh meadowfix|mtrfix|airwavesfix|paladinfix|hypertubefix|wildcardlinkfix|worldeditfix
 # Compiles against the Minecraft 1.21.1 (mojmap) jars, NeoForge, the target mods and Mixin/MixinExtras from the
 # local Prism install.
 set -euo pipefail
 
-name=${1:?usage: build.sh meadowfix|mtrfix|airwavesfix|paladinfix|hypertubefix|wildcardlinkfix}
+name=${1:?usage: build.sh meadowfix|mtrfix|airwavesfix|paladinfix|hypertubefix|wildcardlinkfix|worldeditfix}
 here=$(cd "$(dirname "$0")" && pwd)
 dir=$here/$name
 prism=${PRISM:-$HOME/.local/share/PrismLauncher}
@@ -21,6 +21,7 @@ case $name in
 	paladinfix) jar_name=yurumc-paladinfix-$version.jar ;;
 	hypertubefix) jar_name=yurumc-hypertubefix-$version.jar ;;
 	wildcardlinkfix) jar_name=yurumc-wildcardlinkfix-$version.jar ;;
+	worldeditfix) jar_name=yurumc-worldeditfix-$version.jar ;;
 	*) echo "unknown fix: $name" >&2; exit 1 ;;
 esac
 
@@ -112,6 +113,12 @@ if [[ $name == wildcardlinkfix ]]; then
 	# Create Connected, plus Create (the link network) and MixinExtras
 	mods=$instance/mods
 	classpath=$(neoforge_cp):$(mixinextras):$mods/create_connected-1.3.3-mc1.21.1.jar:$mods/create-1.21.1-6.0.10.jar
+fi
+
+if [[ $name == worldeditfix ]]; then
+	# WorldEdit is server-only, so it sits disabled in the client instance
+	cp "$instance"/mods/worldedit-mod-7.3.8.jar* "$work/worldedit.jar"
+	classpath=$(neoforge_cp):$work/worldedit.jar
 fi
 
 mkdir -p "$work/out" "$here/build"

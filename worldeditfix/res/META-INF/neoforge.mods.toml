@@ -1,0 +1,25 @@
+modLoader = "lowcodefml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "yurumc_worldeditfix"
+version = "1.0.0"
+displayName = "YuruMC WorldEdit Property Fix"
+authors = "Noa Himesaka"
+description = '''
+WorldEdit 7.3.8 caches its block property conversions by Property.equals(), which ignores the property's class, so a
+mod's EnumProperty<Direction> "facing" and a vanilla DirectionProperty "facing" share one entry. Blocks then end up
+with the wrong kind of WorldEdit property and WorldEdit's block state ID table fails to build at server start
+(ClassCastException: Direction cannot be cast to String). This keys direction and enum properties by identity.
+'''
+
+[[mixins]]
+config = "yurumc_worldeditfix.mixins.json"
+
+[[dependencies.yurumc_worldeditfix]]
+modId = "worldedit"
+type = "optional"
+versionRange = "[7.3.8,7.4)"
+ordering = "AFTER"
+side = "BOTH"
