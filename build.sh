@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Build one of the fix mods: ./build.sh meadowfix|mtrfix|airwavesfix|paladinfix|hypertubefix|wildcardlinkfix|worldeditfix|sectiondiag|worldeditswingfix
+# Build one of the fix mods: ./build.sh meadowfix|mtrfix|airwavesfix|paladinfix|hypertubefix|wildcardlinkfix|worldeditfix|sectiondiag|worldeditswingfix|caramelchatfix
 # Compiles against the Minecraft 1.21.1 (mojmap) jars, NeoForge, the target mods and Mixin/MixinExtras from the
 # local Prism install.
 set -euo pipefail
 
-name=${1:?usage: build.sh meadowfix|mtrfix|airwavesfix|paladinfix|hypertubefix|wildcardlinkfix|worldeditfix|sectiondiag|worldeditswingfix}
+name=${1:?usage: build.sh meadowfix|mtrfix|airwavesfix|paladinfix|hypertubefix|wildcardlinkfix|worldeditfix|sectiondiag|worldeditswingfix|caramelchatfix}
 here=$(cd "$(dirname "$0")" && pwd)
 dir=$here/$name
 prism=${PRISM:-$HOME/.local/share/PrismLauncher}
@@ -24,6 +24,7 @@ case $name in
 	worldeditfix) jar_name=yurumc-worldeditfix-$version.jar ;;
 	sectiondiag) jar_name=yurumc-sectiondiag-$version.jar ;;
 	worldeditswingfix) jar_name=yurumc-worldeditswingfix-$version.jar ;;
+	caramelchatfix) jar_name=yurumc-caramelchatfix-$version.jar ;;
 	*) echo "unknown fix: $name" >&2; exit 1 ;;
 esac
 
@@ -132,6 +133,12 @@ if [[ $name == worldeditswingfix ]]; then
 	# WorldEdit is server-only in the pack, so it may not be in the client instance: WORLDEDIT_JAR points at the server's
 	mods=$instance/mods
 	classpath=$(neoforge_cp):${WORLDEDIT_JAR:-$mods/worldedit-mod-7.3.8.jar}
+fi
+
+if [[ $name == caramelchatfix ]]; then
+	# caramelChat (its EditBox wrapper), client side
+	mods=$instance/mods
+	classpath=$(neoforge_cp):$mods/caramelChat-mc1.21.1-neoforge-1.2.2.jar
 fi
 
 mkdir -p "$work/out" "$here/build"

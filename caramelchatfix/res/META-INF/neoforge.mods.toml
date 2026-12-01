@@ -1,0 +1,22 @@
+modLoader = "lowcodefml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "yurumc_caramelchatfix"
+version = "1.0.0"
+displayName = "YuruMC caramelChat Cursor Fix"
+authors = "Noa Himesaka"
+description = '''
+Keeps the text box cursor inside the text when caramelChat 1.2.2 drops the IME composition text, which crashed the chat box on an arrow key mid-composition.
+'''
+
+[[mixins]]
+config = "yurumc_caramelchatfix.mixins.json"
+
+[[dependencies.yurumc_caramelchatfix]]
+modId = "caramelchat"
+type = "required"
+versionRange = "[1.2.2]"
+ordering = "AFTER"
+side = "CLIENT"

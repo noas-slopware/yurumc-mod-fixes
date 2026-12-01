@@ -131,6 +131,17 @@ Diagnostics only, changes nothing. Server only. Logs (once per distinct stack, a
 level's entity section map made while the spawner counts mobs or from outside the server thread, with the stack of
 whoever made it. This is what found the WorldEdit swing bug above.
 
+## `yurumc_caramelchatfix` — caramelChat cursor fix (1.0.0)
+
+For caramelChat **1.2.2** (the dependency is pinned to it). Client only.
+
+While the IME is composing, caramelChat shows the composition inside the text box: `value` is the text with the
+preedit spliced in, and caramelChat's change hook later puts `value` back to the plain text without touching the
+cursor. Moving the cursor mid-composition (arrow keys, Home/End, a click) clamped it against the longer preview, so the
+cursor ended up past the end of the text and the chat box's command suggestions crashed on `substring(0, cursor)`.
+`EditBoxMixin` leaves the preview before the move: it restores the plain text and translates the target position and
+the selection anchor into it, so a commit that arrives after the key still lands where it was composed.
+
 ## Building
 
 ```sh
@@ -143,11 +154,12 @@ whoever made it. This is what found the WorldEdit swing bug above.
 ./build.sh worldeditfix # -> build/yurumc-worldeditfix-<version>.jar
 ./build.sh worldeditswingfix # -> build/yurumc-worldeditswingfix-<version>.jar (WORLDEDIT_JAR=<server's jar>)
 ./build.sh sectiondiag # -> build/yurumc-sectiondiag-<version>.jar
+./build.sh caramelchatfix # -> build/yurumc-caramelchatfix-<version>.jar
 ```
 
 `build.sh` compiles against a local Prism Launcher install: Minecraft 1.21.1 (mojmap) and its libraries,
-NeoForge 21.1.262 (for the bundled MixinExtras, and in full for `airwavesfix`, `paladinfix`, `hypertubefix`, `wildcardlinkfix`, `worldeditfix`, `worldeditswingfix` and `sectiondiag`),
-sponge-mixin, and the target mods' jars from the New YuruMC Modded instance (MTR; Airwaves, Create and Etched; Paladin's Furniture and Forgified Fabric API; Create: Hypertube and Create; Create Connected and Create; WorldEdit). Override `PRISM`, `INSTANCE`
+NeoForge 21.1.262 (for the bundled MixinExtras, and in full for `airwavesfix`, `paladinfix`, `hypertubefix`, `wildcardlinkfix`, `worldeditfix`, `worldeditswingfix`, `sectiondiag` and `caramelchatfix`),
+sponge-mixin, and the target mods' jars from the New YuruMC Modded instance (MTR; Airwaves, Create and Etched; Paladin's Furniture and Forgified Fabric API; Create: Hypertube and Create; Create Connected and Create; WorldEdit; caramelChat). Override `PRISM`, `INSTANCE`
 and `JAVA_BIN` (a JDK 21+) as needed.
 
 ## License
