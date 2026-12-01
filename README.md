@@ -143,6 +143,17 @@ cursor ended up past the end of the text and the chat box's command suggestions 
 `EditBoxMixin` leaves the preview before the move: it restores the plain text and translates the target position and
 the selection anchor into it, so a commit that arrives after the key still lands where it was composed.
 
+## `yurumc_veilsodiumfix` — Veil fluid fix for Sodium 0.8.14 (1.0.0)
+
+For Sodium **0.8.14-beta.3** and Veil **4.5.2** (both pinned). Client only. Ships MixinSquared 0.3.9 as jar-in-jar.
+
+Sodium 0.8.14-beta.3 renamed every `ModelQuadView` method with a `sodium$` prefix (`getTexV` is now `sodium$getTexV`).
+Veil's NeoForge `compat.sodium.DefaultFluidRendererMixin`, in every release up to 4.5.2, still injects at `getTexV`,
+finds nothing, and since the injection is required, the client crashed when it first built chunks after joining a
+world. `VeilFluidMixinCanceller` (a MixinSquared canceller, found through `META-INF/services`) cancels that one mixin,
+and `DefaultFluidRendererMixin` does the same work against the new names: it gives every fluid vertex the quad's face
+normal, which Veil's extended chunk vertex format carries. Veil's other Sodium mixins still resolve on beta.3.
+
 ## Building
 
 ```sh
@@ -156,11 +167,12 @@ the selection anchor into it, so a commit that arrives after the key still lands
 ./build.sh worldeditswingfix # -> build/yurumc-worldeditswingfix-<version>.jar (WORLDEDIT_JAR=<server's jar>)
 ./build.sh sectiondiag # -> build/yurumc-sectiondiag-<version>.jar
 ./build.sh caramelchatfix # -> build/yurumc-caramelchatfix-<version>.jar
+./build.sh veilsodiumfix # -> build/yurumc-veilsodiumfix-<version>.jar
 ```
 
 `build.sh` compiles against a local Prism Launcher install: Minecraft 1.21.1 (mojmap) and its libraries,
-NeoForge 21.1.262 (for the bundled MixinExtras, and in full for `airwavesfix`, `paladinfix`, `hypertubefix`, `wildcardlinkfix`, `worldeditfix`, `worldeditswingfix`, `sectiondiag` and `caramelchatfix`),
-sponge-mixin, and the target mods' jars from the New YuruMC Modded instance (MTR; Airwaves, Create and Etched; Paladin's Furniture and Forgified Fabric API; Create: Hypertube and Create; Create Connected and Create; WorldEdit; caramelChat). Override `PRISM`, `INSTANCE`
+NeoForge 21.1.262 (for the bundled MixinExtras, and in full for `airwavesfix`, `paladinfix`, `hypertubefix`, `wildcardlinkfix`, `worldeditfix`, `worldeditswingfix`, `sectiondiag`, `caramelchatfix` and `veilsodiumfix`),
+sponge-mixin, and the target mods' jars from the New YuruMC Modded instance (MTR; Airwaves, Create and Etched; Paladin's Furniture and Forgified Fabric API; Create: Hypertube and Create; Create Connected and Create; WorldEdit; caramelChat; Sodium, Veil and Supplementaries (for its bundled MixinSquared)). Override `PRISM`, `INSTANCE`
 and `JAVA_BIN` (a JDK 21+) as needed.
 
 ## License

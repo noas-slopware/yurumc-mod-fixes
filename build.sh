@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Build one of the fix mods: ./build.sh meadowfix|mtrfix|airwavesfix|paladinfix|hypertubefix|wildcardlinkfix|worldeditfix|sectiondiag|worldeditswingfix|caramelchatfix
+# Build one of the fix mods: ./build.sh meadowfix|mtrfix|airwavesfix|paladinfix|hypertubefix|wildcardlinkfix|worldeditfix|sectiondiag|worldeditswingfix|caramelchatfix|veilsodiumfix
 # Compiles against the Minecraft 1.21.1 (mojmap) jars, NeoForge, the target mods and Mixin/MixinExtras from the
 # local Prism install.
 set -euo pipefail
 
-name=${1:?usage: build.sh meadowfix|mtrfix|airwavesfix|paladinfix|hypertubefix|wildcardlinkfix|worldeditfix|sectiondiag|worldeditswingfix|caramelchatfix}
+name=${1:?usage: build.sh meadowfix|mtrfix|airwavesfix|paladinfix|hypertubefix|wildcardlinkfix|worldeditfix|sectiondiag|worldeditswingfix|caramelchatfix|veilsodiumfix}
 here=$(cd "$(dirname "$0")" && pwd)
 dir=$here/$name
 prism=${PRISM:-$HOME/.local/share/PrismLauncher}
@@ -25,6 +25,7 @@ case $name in
 	sectiondiag) jar_name=yurumc-sectiondiag-$version.jar ;;
 	worldeditswingfix) jar_name=yurumc-worldeditswingfix-$version.jar ;;
 	caramelchatfix) jar_name=yurumc-caramelchatfix-$version.jar ;;
+	veilsodiumfix) jar_name=yurumc-veilsodiumfix-$version.jar ;;
 	*) echo "unknown fix: $name" >&2; exit 1 ;;
 esac
 
@@ -141,8 +142,20 @@ if [[ $name == caramelchatfix ]]; then
 	classpath=$(neoforge_cp):$mods/caramelChat-mc1.21.1-neoforge-1.2.2.jar
 fi
 
+if [[ $name == veilsodiumfix ]]; then
+	# Sodium's real classes are jar-in-jar inside its jar; Veil for its vertex extension; MixinSquared (jar-in-jar in
+	# Supplementaries, itself wrapping the API jar) for MixinCanceller, and it ships inside this fix as jar-in-jar too.
+	mods=$instance/mods
+	sodium_jar=$(ls "$mods"/sodium-neoforge-*.jar)
+	(cd "$work" && "$java_bin/jar" xf "$sodium_jar" META-INF/jarjar && mv META-INF/jarjar sodium-jarjar)
+	(cd "$work" && "$java_bin/jar" xf "$(ls "$mods"/supplementaries-*-neoforge.jar)" META-INF/jarjar/mixinsquared-forge-0.3.9.jar && mv META-INF/jarjar/mixinsquared-forge-0.3.9.jar mixinsquared-forge-0.3.9.jar)
+	(cd "$work" && "$java_bin/jar" xf mixinsquared-forge-0.3.9.jar META-INF/jars/MixinSquared-0.3.9.jar && mv META-INF/jars/MixinSquared-0.3.9.jar MixinSquared-0.3.9.jar)
+	classpath=$(neoforge_cp):$(mixinextras):$(ls "$work"/sodium-jarjar/*-mod.jar):$(ls "$mods"/veil-neoforge-*.jar):$work/MixinSquared-0.3.9.jar
+fi
+
 mkdir -p "$work/out" "$here/build"
 "$java_bin/javac" --release 21 -nowarn -cp "$classpath" -d "$work/out" $(find "$dir/src" -name '*.java')
 cp -r "$dir/res/." "$work/out/"
+if [[ $name == veilsodiumfix ]]; then cp "$work/mixinsquared-forge-0.3.9.jar" "$work/out/META-INF/jarjar/"; fi
 "$java_bin/jar" --create --file "$here/build/$jar_name" -C "$work/out" .
 echo "built $here/build/$jar_name"

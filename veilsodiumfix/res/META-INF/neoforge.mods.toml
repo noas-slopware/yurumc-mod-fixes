@@ -1,0 +1,29 @@
+modLoader = "lowcodefml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "yurumc_veilsodiumfix"
+version = "1.0.0"
+displayName = "YuruMC Veil x Sodium 0.8.14 Fluid Fix"
+authors = "Noa Himesaka"
+description = '''
+Veil's fluid normal mixin targets ModelQuadView.getTexV, which Sodium 0.8.14-beta.3 renamed to sodium$getTexV, so the client crashed on joining a world. Cancels it (MixinSquared) and does the same against the new names.
+'''
+
+[[mixins]]
+config = "yurumc_veilsodiumfix.mixins.json"
+
+[[dependencies.yurumc_veilsodiumfix]]
+modId = "sodium"
+type = "required"
+versionRange = "[0.8.14-beta.3+mc1.21.1]"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[dependencies.yurumc_veilsodiumfix]]
+modId = "veil"
+type = "required"
+versionRange = "[4.5.2]"
+ordering = "AFTER"
+side = "CLIENT"
