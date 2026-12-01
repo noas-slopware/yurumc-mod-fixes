@@ -115,7 +115,7 @@ fi
 if [[ $name == wildcardlinkfix ]]; then
 	# Create Connected, plus Create (the link network) and MixinExtras
 	mods=$instance/mods
-	classpath=$(neoforge_cp):$(mixinextras):$mods/create_connected-1.3.3-mc1.21.1.jar:$mods/create-1.21.1-6.0.10.jar
+	classpath=$(neoforge_cp):$(mixinextras):$(ls "$mods"/create_connected-*-mc1.21.1.jar):$mods/create-1.21.1-6.0.10.jar
 fi
 
 if [[ $name == worldeditfix ]]; then

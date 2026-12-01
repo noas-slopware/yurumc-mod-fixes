@@ -90,9 +90,10 @@ of throwing, for any other caller.
 direction and its `getCounterClockWise()`, which throws on the render thread every frame after a vertical arrival.
 `ClientTravelPathRenderMixin` (client only) labels it relative to the junction's facing too, matching the routing.
 
-## `yurumc_wildcardlinkfix` — Create Connected wildcard link unload fix (1.0.0)
+## `yurumc_wildcardlinkfix` — Create Connected wildcard link unload fix (1.0.1)
 
-For Create Connected **1.3.3** (the dependency is pinned to it). Only does anything on the server; harmless on clients.
+For Create Connected **1.3.4** (the dependency is pinned to it; 1.0.0 was pinned to 1.3.3, and `removeFromNetwork`
+is unchanged between them). Only does anything on the server; harmless on clients.
 
 When the last link on a frequency leaves the network, Create Connected's wildcard handler tells the leaving link its
 power is now 0. Links leave from `invalidate()`, which Create's `SmartBlockEntity` runs after `setRemoved()`, so on a
